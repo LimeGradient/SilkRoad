@@ -3,6 +3,7 @@ using BepInEx.Logging;
 using HarmonyLib;
 using SilkRoad.Patches;
 using SilkRoad.UI;
+using UnityEngine.SceneManagement;
 
 namespace SilkRoad
 {
@@ -11,6 +12,7 @@ namespace SilkRoad
     {
         Harmony harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
         Menu menu = new Menu();
+        bool hasCreatedMenu = false;
 
         public static new ManualLogSource Logger;
 
@@ -22,7 +24,17 @@ namespace SilkRoad
 
             harmony.PatchAll();
 
-            menu.CreateMenu();
+            
+        }
+
+        private void Update()
+        {
+            if (SceneManager.GetActiveScene().name.Equals("Menu_Title") && !hasCreatedMenu)
+            {
+                menu.CreateMenu();
+                hasCreatedMenu = true;
+                return;
+            }
         }
     }
 }
