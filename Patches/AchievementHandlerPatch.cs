@@ -12,8 +12,7 @@ namespace SilkRoad.Patches
         [HarmonyPostfix]
         public static void StartPostfix(AchievementHandler __instance)
         {
-            GameManager gm = Traverse.Create(__instance).Field("gm").GetValue<GameManager>();
-            gm.AwardAchievement("FIRST_CREST");
+            
         }
     }
 }

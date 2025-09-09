@@ -1,7 +1,10 @@
-﻿using System;
+﻿using HarmonyLib;
+using SilkRoad.Managers;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using TeamCherry.Localization;
 using UnityEngine;
 using UnityEngine.UI;
 using UniverseLib.UI;
@@ -19,14 +22,55 @@ namespace SilkRoad.UI
         public override Vector2 DefaultAnchorMax => new(0.75f, 0.75f);
         public override bool CanDragAndResize => true;
 
+        private Managers.ConfigManager configManager;
+
         protected override void ConstructPanelContent()
         {
+            configManager = Managers.ConfigManager.Instance;
+
+            CreateCheatOptions();
             CreateStyleOptions();
         }
         
         private void CreateCheatOptions()
         {
+            Text cheatOptionsHeader = UIFactory.CreateLabel(ContentRoot, "CheatOptionsHeader", "Cheats", TextAnchor.MiddleLeft, fontSize: 36);
+            UIFactory.SetLayoutElement(cheatOptionsHeader.gameObject, minWidth: 500, flexibleWidth: 0);
 
+            // Achievement Hacks
+            GameObject achievementHackGroup = UIFactory.CreateHorizontalGroup(ContentRoot, "AchievementHackGroup", false, true, true, true, 2, new Vector4(2, 2, 2, 2));
+            UIFactory.SetLayoutElement(achievementHackGroup, minHeight: 25, flexibleHeight: 0);
+
+            Text achievementHackLabel = UIFactory.CreateLabel(achievementHackGroup, "AwardAchievementsLabel", "Award Achievements: ", TextAnchor.MiddleLeft);
+            UIFactory.SetLayoutElement(achievementHackLabel.gameObject, minWidth: 200, flexibleWidth: 0);
+
+            GameObject achievementHackObj = UIFactory.CreateDropdown(achievementHackGroup, "MenuStyleDropdown", out Dropdown achievementHackSwitcher, "Achievement Hack", 14, null);
+            UIFactory.SetLayoutElement(achievementHackObj, minHeight: 25, minWidth: 200);
+            AchievementsList rawList = Traverse.Create(GameManager.instance.achievementHandler).Field("achievementsList").GetValue() as AchievementsList;
+            List<Achievement> achievementsList = Traverse.Create(rawList).Field("achievements").GetValue() as List<Achievement>;
+            foreach (Achievement achievement in achievementsList)
+            {
+                Dropdown.OptionData option = new(Language.Get(achievement.TitleCell, "Achievements"));
+                achievementHackSwitcher.options.Add(option);
+            }
+            achievementHackSwitcher.onValueChanged.AddListener((int index) =>
+            {
+                GameManager.instance.AwardAchievement(achievementsList[index].PlatformKey);
+            });
+
+            // Toggle Subsystem
+            GameObject toggleSubsystemGroup = UIFactory.CreateHorizontalGroup(ContentRoot, "ToggleSubsystemGroup", false, true, true, true, 2, new Vector4(2, 2, 2, 2));
+            UIFactory.SetLayoutElement(toggleSubsystemGroup, minHeight: 25, flexibleHeight: 0);
+
+            GameObject toggleSubsystemObj = UIFactory.CreateToggle(toggleSubsystemGroup, "SubsystemToggle", out Toggle subsystemToggle, out Text toggleSubsystemText);
+            UIFactory.SetLayoutElement(toggleSubsystemObj, minWidth: 150, flexibleWidth: 0, minHeight: 25);
+            toggleSubsystemText.alignment = TextAnchor.UpperLeft;
+            toggleSubsystemText.text = "Block Subsystem";
+            subsystemToggle.isOn = configManager.config.ACHIEVEMENT_BLOCKSUBSYSTEM.value;
+            subsystemToggle.onValueChanged.AddListener((bool val) =>
+            {
+                configManager.config.ACHIEVEMENT_BLOCKSUBSYSTEM.value = val;
+            });
         }
 
         private void CreateStyleOptions()
@@ -45,9 +89,7 @@ namespace SilkRoad.UI
             UIFactory.SetLayoutElement(menuStyleDropObj, minHeight: 25, minWidth: 200);
             foreach (MenuStyles.MenuStyle style in MenuStyles.Instance.Styles)
             {
-                string name = style.DisplayName.Split("_", StringSplitOptions.None).Last();
-                name = char.ToUpper(name[0]) + name.Substring(1).ToLower();
-                Dropdown.OptionData option = new(name);
+                Dropdown.OptionData option = new(Language.Get(style.DisplayName));
                 menuStyleSwitcher.options.Add(option);
             }
             menuStyleSwitcher.onValueChanged.AddListener((int index) => { MenuStyles.Instance.SetStyle(index, true); });

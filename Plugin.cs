@@ -1,6 +1,7 @@
 ﻿using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
+using SilkRoad.Managers;
 using SilkRoad.Patches;
 using SilkRoad.UI;
 using UnityEngine.SceneManagement;
@@ -11,6 +12,8 @@ namespace SilkRoad
     public class Plugin : BaseUnityPlugin
     {
         Harmony harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
+        Managers.ConfigManager configManager = Managers.ConfigManager.Instance;
+
         Menu menu = new Menu();
         bool hasCreatedMenu = false;
 
@@ -24,7 +27,8 @@ namespace SilkRoad
 
             harmony.PatchAll();
 
-            
+            configManager.Initialize();
+            configManager.SaveConfig();
         }
 
         private void Update()

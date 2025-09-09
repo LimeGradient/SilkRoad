@@ -8,11 +8,6 @@ namespace SilkRoad.Patches
 {
     class StartManagerPatch
     {
-        [HarmonyPatch(typeof(UIManager), nameof(UIManager.GoToMainMenu))]
-        [HarmonyPostfix]
-        static void Postfix()
-        {
-            Debug.Log("hi there menu");
-        }
+
     }
 }

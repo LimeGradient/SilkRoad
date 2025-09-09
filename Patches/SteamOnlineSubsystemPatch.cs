@@ -13,8 +13,15 @@ namespace SilkRoad.Patches
         [HarmonyPrefix]
         static void PushAchievementUnlockPrefix(ref bool __runOriginal, string achievementId)
         {
-            Debug.Log("[SilkRoad]: Blocked " + achievementId + " from being unlocked.");
-            __runOriginal = false;
+            if (Managers.ConfigManager.Instance.config.ACHIEVEMENT_BLOCKSUBSYSTEM.value)
+            {
+                Debug.Log("[SilkRoad]: Blocked " + achievementId + " from being unlocked.");
+                
+                __runOriginal = false;
+            } else
+            {
+                __runOriginal = true;
+            }
         }
     }
 }
