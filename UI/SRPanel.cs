@@ -29,13 +29,17 @@ namespace SilkRoad.UI
             configManager = Managers.ConfigManager.Instance;
 
             CreateCheatOptions();
+            AddSpacer(15);
             CreateStyleOptions();
+            AddSpacer(15);
+            CreateMiscOptions();
         }
 
         private void CreateCheatOptions()
         {
             Text cheatOptionsHeader = UIFactory.CreateLabel(ContentRoot, "CheatOptionsHeader", "Cheats", TextAnchor.MiddleLeft, fontSize: 36);
             UIFactory.SetLayoutElement(cheatOptionsHeader.gameObject, minWidth: 500, flexibleWidth: 0);
+            AddSpacer(10);
 
             // Achievement Hacks
             GameObject achievementHackGroup = UIFactory.CreateHorizontalGroup(ContentRoot, "AchievementHackGroup", false, true, true, true, 2, new Vector4(2, 2, 2, 2));
@@ -58,6 +62,8 @@ namespace SilkRoad.UI
                 GameManager.instance.AwardAchievement(achievementsList[index].PlatformKey);
             });
 
+            AddSpacer(2);
+
             // Toggle Subsystem
             GameObject toggleSubsystemGroup = UIFactory.CreateHorizontalGroup(ContentRoot, "ToggleSubsystemGroup", false, true, true, true, 2, new Vector4(2, 2, 2, 2));
             UIFactory.SetLayoutElement(toggleSubsystemGroup, minHeight: 25, flexibleHeight: 0);
@@ -71,6 +77,8 @@ namespace SilkRoad.UI
             {
                 configManager.config.ACHIEVEMENT_BLOCKSUBSYSTEM.value = val;
             });
+
+            AddSpacer(2);
 
             // Health
             GameObject maxHealthGroup = UIFactory.CreateHorizontalGroup(ContentRoot, "MaxHealthGroup", false, true, true, true, 2, new Vector4(2, 2, 2, 2));
@@ -94,6 +102,8 @@ namespace SilkRoad.UI
         {
             Text styleOptionsHeader = UIFactory.CreateLabel(ContentRoot, "StyleOptionsHeader", "Visual", TextAnchor.MiddleLeft, fontSize: 36);
             UIFactory.SetLayoutElement(styleOptionsHeader.gameObject, minWidth: 500, flexibleWidth: 0);
+            
+            AddSpacer(10);
 
             // Menu Style Selector
             GameObject menuStyleGroup = UIFactory.CreateHorizontalGroup(ContentRoot, "MenuStyleSelectRow", false, true, true, true, 2, new Vector4(2, 2, 2, 2));
@@ -111,6 +121,33 @@ namespace SilkRoad.UI
                 menuStyleSwitcher.options.Add(option);
             }
             menuStyleSwitcher.onValueChanged.AddListener((int index) => { MenuStyles.Instance.SetStyle(index, true); });
+        }
+
+        private void CreateMiscOptions()
+        {
+            Text miscOptionsHeader = UIFactory.CreateLabel(ContentRoot, "MiscOptionsHeader", "Miscellaneous", TextAnchor.MiddleLeft, fontSize: 36);
+            UIFactory.SetLayoutElement(miscOptionsHeader.gameObject, minWidth: 500, flexibleWidth: 0);
+
+            AddSpacer(10);
+
+            GameObject skipIntroToggleGroup = UIFactory.CreateHorizontalGroup(ContentRoot, "SkipIntroToggleGroup", false, true, true, true, 2, new Vector4(2, 2, 2, 2));
+            UIFactory.SetLayoutElement(skipIntroToggleGroup, minHeight: 25, flexibleHeight: 0);
+
+            GameObject skipIntroToggleObj = UIFactory.CreateToggle(skipIntroToggleGroup, "SkipIntroToggle", out Toggle skipIntroToggle, out Text skipIntroToggleText);
+            UIFactory.SetLayoutElement(skipIntroToggleObj, minWidth: 150, flexibleWidth: 0, minHeight: 25);
+            skipIntroToggleText.alignment = TextAnchor.UpperLeft;
+            skipIntroToggleText.text = "Skip Intro";
+            skipIntroToggle.isOn = configManager.config.MISC_SKIPINTRO.value;
+            skipIntroToggle.onValueChanged.AddListener((bool val) =>
+            {
+                configManager.config.MISC_SKIPINTRO.value = val;
+            });
+        }
+
+        private void AddSpacer(int height)
+        {
+            GameObject obj = UIFactory.CreateUIObject("Spacer", ContentRoot);
+            UIFactory.SetLayoutElement(obj, minHeight: height, flexibleHeight: 0);
         }
     }
 }

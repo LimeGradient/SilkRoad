@@ -48,6 +48,10 @@ namespace SilkRoad.Managers
             public Setting<bool> ACHIEVEMENT_BLOCKSUBSYSTEM = new("Block Achievement Subsystem", "achievement.blocksubsystem", false);
             public Setting<int> CHEATS_MAXHEALTH = new("Max Health", "cheats.maxhealth", 10);
             #endregion
+
+            #region MISC
+            public Setting<bool> MISC_SKIPINTRO = new("Skip Intro", "misc.skipintro", true);
+            #endregion
         }
 
         public void Initialize()
@@ -63,7 +67,7 @@ namespace SilkRoad.Managers
 
         public void SaveConfig()
         {
-            string jsonData = JsonUtility.ToJson(config.ACHIEVEMENT_BLOCKSUBSYSTEM);
+            string jsonData = JsonUtility.ToJson(config);
             File.WriteAllText(CONFIG_PATH, jsonData);
         }
 
