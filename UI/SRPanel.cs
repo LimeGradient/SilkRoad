@@ -31,7 +31,7 @@ namespace SilkRoad.UI
             CreateCheatOptions();
             CreateStyleOptions();
         }
-        
+
         private void CreateCheatOptions()
         {
             Text cheatOptionsHeader = UIFactory.CreateLabel(ContentRoot, "CheatOptionsHeader", "Cheats", TextAnchor.MiddleLeft, fontSize: 36);
@@ -71,6 +71,23 @@ namespace SilkRoad.UI
             {
                 configManager.config.ACHIEVEMENT_BLOCKSUBSYSTEM.value = val;
             });
+
+            // Health
+            GameObject maxHealthGroup = UIFactory.CreateHorizontalGroup(ContentRoot, "MaxHealthGroup", false, true, true, true, 2, new Vector4(2, 2, 2, 2));
+            UIFactory.SetLayoutElement(maxHealthGroup, minHeight: 25, flexibleHeight: 0);
+
+            Text maxHealthLabel = UIFactory.CreateLabel(maxHealthGroup, "MaxHealthLabel", String.Format("Max Health: {0}", PlayerData.instance.health), TextAnchor.MiddleLeft);
+            UIFactory.SetLayoutElement(maxHealthLabel.gameObject, minWidth: 200, flexibleWidth: 0);
+
+            GameObject maxHealthSliderObj = UIFactory.CreateSlider(maxHealthGroup, "MaxHealthSlider", out Slider slider);
+            UIFactory.SetLayoutElement(maxHealthSliderObj, minHeight: 25, minWidth: 70, flexibleWidth: 70, flexibleHeight: 0);
+            slider.minValue = 1;
+            slider.maxValue = 100;
+            slider.onValueChanged.AddListener((float val) =>
+            {
+                PlayerData.instance.health = (int)val;
+                maxHealthLabel.text = String.Format("Max Health: {0}", PlayerData.instance.health);
+            });
         }
 
         private void CreateStyleOptions()
@@ -87,9 +104,10 @@ namespace SilkRoad.UI
 
             GameObject menuStyleDropObj = UIFactory.CreateDropdown(menuStyleGroup, "MenuStyleDropdown", out Dropdown menuStyleSwitcher, "Menu Style", 14, null);
             UIFactory.SetLayoutElement(menuStyleDropObj, minHeight: 25, minWidth: 200);
+
             foreach (MenuStyles.MenuStyle style in MenuStyles.Instance.Styles)
             {
-                Dropdown.OptionData option = new(Language.Get(style.DisplayName));
+                Dropdown.OptionData option = new(Language.Get(style.DisplayName, "MainMenu"));
                 menuStyleSwitcher.options.Add(option);
             }
             menuStyleSwitcher.onValueChanged.AddListener((int index) => { MenuStyles.Instance.SetStyle(index, true); });

@@ -46,6 +46,7 @@ namespace SilkRoad.Managers
         {
             #region CHEATS
             public Setting<bool> ACHIEVEMENT_BLOCKSUBSYSTEM = new("Block Achievement Subsystem", "achievement.blocksubsystem", false);
+            public Setting<int> CHEATS_MAXHEALTH = new("Max Health", "cheats.maxhealth", 10);
             #endregion
         }
 

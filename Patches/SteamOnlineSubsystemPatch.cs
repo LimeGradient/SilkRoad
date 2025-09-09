@@ -16,7 +16,6 @@ namespace SilkRoad.Patches
             if (Managers.ConfigManager.Instance.config.ACHIEVEMENT_BLOCKSUBSYSTEM.value)
             {
                 Debug.Log("[SilkRoad]: Blocked " + achievementId + " from being unlocked.");
-                
                 __runOriginal = false;
             } else
             {
